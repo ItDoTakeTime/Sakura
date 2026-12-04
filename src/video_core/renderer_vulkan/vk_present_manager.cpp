@@ -482,7 +482,20 @@ void PresentManager::PresentDirect(Frame* frame) {
         int64_t dt = std::chrono::duration_cast<std::chrono::nanoseconds>(cur_t - prev_t).count();
         prev_t = cur_t;
         last_present_ns.store(dt, std::memory_order_relaxed);
-        Common::AdpfFrameTick(dt, FramePacingTargetNs());
+        const int64_t target_ns = FramePacingTargetNs();
+        Common::AdpfFrameTick(dt, target_ns);
+        static uint64_t perf_frame = 0;
+        ++perf_frame;
+        if (perf_frame % 60 == 0) {
+            LOG_INFO(Render_Vulkan,
+                     "[SakuraPerf] frame={} frame_ms={:.3f} target_ms={:.3f} "
+                     "swapchain_images={} zero_copy=1 async_direct={} thermal_headroom={} "
+                     "adpf_reports={} adpf_sessions={} present_serial={}",
+                     perf_frame, dt / 1000000.0, target_ns / 1000000.0,
+                     swapchain.GetImageCount(), Settings::values.async_direct_present.GetValue(),
+                     Common::ThermalHeadroom(), Common::AdpfReports(), Common::AdpfSessions(),
+                     frame->present_serial);
+        }
     } catch (const vk::Exception& except) {
         // A lost surface is rebuilt by the render thread on its next frame: surface and swapchain
         // objects belong to that thread, and this frame has nothing left to retry with.
