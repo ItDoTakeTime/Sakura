@@ -306,6 +306,7 @@ void ApplyPerformanceProfile() {
     values.disable_shader_loop_safety_checks.SetValue(false);
     values.renderer_debug.SetValue(false);
     values.renderer_shader_feedback.SetValue(false);
+    values.renderer_tileflow_counters.SetValue(true);
 
     LOG_INFO(Common,
              "[Malikan] Performance defaults applied once: native 1x + bilinear, mailbox present, "

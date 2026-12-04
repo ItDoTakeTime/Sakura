@@ -490,11 +490,19 @@ void PresentManager::PresentDirect(Frame* frame) {
             LOG_INFO(Render_Vulkan,
                      "[SakuraPerf] frame={} frame_ms={:.3f} target_ms={:.3f} "
                      "swapchain_images={} zero_copy=1 async_direct={} thermal_headroom={} "
-                     "adpf_reports={} adpf_sessions={} present_serial={}",
+                     "adpf_reports={} adpf_sessions={} present_serial={} "
+                     "renderer_relaxed_precision={} renderer_afbc_layouts={} "
+                     "renderer_bcn_to_astc={} renderer_tileflow_counters={} "
+                     "renderer_flush_governor={} malikan={}",
                      perf_frame, dt / 1000000.0, target_ns / 1000000.0,
                      swapchain.GetImageCount(), Settings::values.async_direct_present.GetValue(),
                      Common::ThermalHeadroom(), Common::AdpfReports(), Common::AdpfSessions(),
-                     frame->present_serial);
+                     frame->present_serial, Settings::values.renderer_relaxed_precision.GetValue(),
+                     Settings::values.renderer_afbc_layouts.GetValue(),
+                     Settings::values.renderer_bcn_to_astc.GetValue(),
+                     Settings::values.renderer_tileflow_counters.GetValue(),
+                     Settings::values.renderer_flush_governor.GetValue(),
+                     device.IsMalikanMode());
         }
     } catch (const vk::Exception& except) {
         // A lost surface is rebuilt by the render thread on its next frame: surface and swapchain
